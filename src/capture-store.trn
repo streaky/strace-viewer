@@ -143,31 +143,35 @@ class capture-store
         return this.rows.length
 
     function query list of int; filter capture-query
+        rows = ref this.rows
         matches list of int = list;
         index int = 0
-        while index < this.rows.length
-            if filter.matches; this.rows[index]
+        while index < rows.length
+            if filter.matches; rows[index]
                 matches.append; index
             index++
         return matches
 
     function window document-value; matches ref (list of int), start int, limit int
+        captured = ref this.rows
         rows list of document-value = list;
         index = start
         while index < matches.length and index - start < limit
-            rows.append; (row-document; this.rows[matches[index]])
+            rows.append; (row-document; captured[matches[index]])
             index++
         encoded = make-document-list; rows
         return encoded.value
 
     function seek document-value; matches ref (list of int), start int, direction int, fd string, request-id int, query-id int
+        rows = ref this.rows
         index = start + direction
         result-index int = -1
         row = make-document-none;
         while index >= 0 and index < matches.length
-            if fd == '' or this.rows[matches[index]].fd == fd
+            candidate = ref rows[matches[index]]
+            if fd == '' or candidate.fd == fd
                 result-index = index
-                row = row-document; this.rows[matches[index]]
+                row = row-document; candidate
                 break
             index = index + direction
         fields = message-fields; 'seek', request-id

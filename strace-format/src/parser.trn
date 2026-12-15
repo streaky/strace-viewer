@@ -3,13 +3,10 @@ namespace streaky/strace-format
 
 public function parse-trace trace; source string
     events list of trace-event = list;
-    lines = source.split; "\n"
     line-number int = 1
-    for raw-line in lines
-        line = raw-line.trim;
-        if line != ''
-            event = parse-event; (instance trace-event; raw-line, line-number)
-            events.append; event
+    for raw-line in (source.split; "\n")
+        if (raw-line.trim;) != ''
+            events.append; (parse-event; (instance trace-event; raw-line, line-number))
         line-number++
     return instance trace; source, events
 
