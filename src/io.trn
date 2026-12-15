@@ -14,9 +14,8 @@ public class text-load
 
 public function read-text text-load; location string
     result = instance text-load;
-    authority = filesystem-capability;
     data = filesystem-read-bounded;
-        authority, (instance path; location), 268435456
+        (filesystem-capability;), (instance path; location), 268435456
     if data.failed
         result = {
             failed = true
@@ -24,7 +23,7 @@ public function read-text text-load; location string
         }
         return result
     try
-        result.content = data.data.decode; utf8
+        result.content = (move data.data).decode; utf8
     catch decode-error
         result = {
             failed = true
@@ -34,9 +33,8 @@ public function read-text text-load; location string
 
 public function write-text text-load; location string, content string
     result = instance text-load;
-    authority = filesystem-capability;
     written = filesystem-write-atomic;
-        authority, (instance path; location), (content.encode; utf8)
+        (filesystem-capability;), (instance path; location), (content.encode; utf8)
     if written.failed
         result = {
             failed = true
